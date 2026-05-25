@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiMo TestPilot — Multi-Agent AI Test Generation & Coverage Analyzer powered by MiMo V2.5</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0c10;--surface:#11131a;--surface2:#181b26;--surface3:#222636;
+  --accent:#00e5a0;--accent2:#00c98b;--accent3:#7c3aed;--accent4:#06b6d4;
+  --red:#f43f5e;--orange:#f97316;--yellow:#eab308;--blue:#3b82f6;--pink:#ec4899;
+  --text:#e4e8f0;--text2:#7a819a;--text3:#3e4458;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',system-ui,sans-serif;overflow-x:hidden;line-height:1.65}
+a{color:var(--accent);text-decoration:none}
+::selection{background:rgba(0,229,160,0.2)}
+
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,12,16,0.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,229,160,0.08);padding:13px 48px;display:flex;justify-content:space-between;align-items:center}
+nav .logo{font-size:1.25rem;font-weight:700;letter-spacing:-0.5px}
+nav .logo b{color:var(--accent)}
+nav .logo small{color:var(--text3);font-weight:400;font-size:0.7rem;margin-left:10px}
+nav ul{display:flex;gap:32px;list-style:none;font-size:0.82rem}
+nav ul li a{color:var(--text2);transition:color .2s}
+nav ul li a:hover{color:var(--accent)}
+nav .pill{background:linear-gradient(135deg,var(--accent),var(--accent3));color:#0a0c10;font-size:0.65rem;padding:3px 12px;border-radius:20px;font-weight:700;letter-spacing:0.5px}
+
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 48px 80px;position:relative}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(0,229,160,0.04),transparent 70%);pointer-events:none}
+.hero-box{position:relative;z-index:1;max-width:900px;text-align:center}
+.hero h1{font-size:3.4rem;font-weight:800;line-height:1.12;letter-spacing:-1.5px;margin-bottom:18px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p.sub{font-size:1.05rem;color:var(--text2);max-width:620px;margin:0 auto 36px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:44px}
+.pills span{border:1px solid var(--surface3);background:var(--surface);padding:5px 14px;border-radius:18px;font-size:0.75rem;color:var(--accent)}
+.hero-stats{display:flex;gap:52px;justify-content:center}
+.hero-stats div{text-align:center}
+.hero-stats .n{font-size:2.1rem;font-weight:700;color:var(--accent)}
+.hero-stats .l{font-size:0.72rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+
+.sec{padding:90px 48px;max-width:1200px;margin:0 auto}
+.sec h2{font-size:2rem;font-weight:700;margin-bottom:10px}
+.sec h2 span{color:var(--accent)}
+.sec .desc{color:var(--text2);margin-bottom:48px;font-size:0.92rem;max-width:640px}
+
+.pain{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.pain-card{background:var(--surface);border:1px solid var(--surface3);border-radius:14px;padding:26px;transition:all .3s}
+.pain-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pain-card .ic{font-size:1.6rem;margin-bottom:10px}
+.pain-card h3{font-size:0.98rem;margin-bottom:6px}
+.pain-card p{font-size:0.82rem;color:var(--text2)}
+.pain-card .sol{margin-top:12px;padding-top:10px;border-top:1px solid var(--surface3);font-size:0.78rem;color:var(--accent)}
+
+.arch{background:var(--surface);border:1px solid var(--surface3);border-radius:16px;padding:40px;position:relative;overflow:hidden}
+.arch::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent3),var(--pink))}
+.row{margin-bottom:28px}.row:last-child{margin-bottom:0}
+.row-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:10px}
+.nodes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.nd{background:var(--surface2);border:1px solid var(--surface3);border-radius:10px;padding:14px 22px;text-align:center;min-width:150px;transition:all .3s}
+.nd:hover{border-color:var(--accent);transform:scale(1.03)}
+.nd .ni{font-size:1.4rem;margin-bottom:4px}
+.nd .nn{font-size:0.88rem;font-weight:600}
+.nd .ndesc{font-size:0.7rem;color:var(--text2);margin-top:3px}
+.nd.orch{background:linear-gradient(135deg,rgba(0,229,160,0.1),rgba(124,58,237,0.08));border-color:var(--accent)}
+.arr{text-align:center;color:var(--text3);font-size:1.1rem;margin:6px 0}
+
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px}
+.ag{background:var(--surface);border:1px solid var(--surface3);border-radius:12px;padding:22px;position:relative;overflow:hidden;transition:all .3s}
+.ag:hover{transform:translateY(-3px);border-color:var(--accent)}
+.ag .tag{position:absolute;top:10px;right:10px;font-size:0.62rem;padding:3px 8px;border-radius:6px;font-weight:600}
+.ag .ai{font-size:1.8rem;margin-bottom:10px}
+.ag h3{font-size:0.95rem;margin-bottom:4px}
+.ag .am{font-size:0.7rem;color:var(--accent);margin-bottom:8px}
+.ag p{font-size:0.8rem;color:var(--text2);line-height:1.55}
+.ag .caps{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px}
+.ag .caps span{background:var(--surface2);font-size:0.68rem;padding:2px 7px;border-radius:5px;color:var(--text2)}
+.t-gen{background:rgba(0,229,160,0.12);color:var(--accent)}
+.t-cov{background:rgba(124,58,237,0.12);color:var(--accent3)}
+.t-e2e{background:rgba(6,182,212,0.12);color:var(--accent4)}
+.t-perf{background:rgba(249,115,22,0.12);color:var(--orange)}
+.t-rep{background:rgba(236,72,153,0.12);color:var(--pink)}
+
+.dash{background:var(--surface);border:1px solid var(--surface3);border-radius:16px;padding:30px;overflow:hidden}
+.dash-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.dash-hdr h3{font-size:1rem}
+.live{display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--accent)}
+.live::before{content:'';width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.met{background:var(--surface2);border-radius:10px;padding:14px;text-align:center}
+.met .mv{font-size:1.5rem;font-weight:700}
+.met .ml{font-size:0.7rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px}
+.m-g .mv{color:var(--accent)}.m-p .mv{color:var(--accent3)}.m-b .mv{color:var(--blue)}.m-o .mv{color:var(--orange)}.m-pk .mv{color:var(--pink)}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);padding:10px 12px;border-bottom:1px solid var(--surface3)}
+td{padding:9px 12px;font-size:0.8rem;border-bottom:1px solid rgba(255,255,255,0.02)}
+tr:hover td{background:rgba(0,229,160,0.02)}
+.st-pass{color:var(--accent);font-weight:600}.st-fail{color:var(--red);font-weight:600}.st-skip{color:var(--text2)}.st-gen{color:var(--accent3);font-weight:500}
+.cover-bar{width:100%;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:4px}
+.cover-fill{height:100%;border-radius:4px;transition:width 1s ease}
+
+.sample{background:var(--surface);border:1px solid var(--surface3);border-radius:16px;padding:30px;position:relative;overflow:hidden}
+.sample::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent3),var(--pink))}
+.code-block{background:var(--surface2);border-radius:10px;padding:18px 22px;font-family:'Fira Code','Courier New',monospace;font-size:0.78rem;line-height:1.75;color:var(--text2);overflow-x:auto;margin-top:14px}
+.code-block .kw{color:var(--accent3)}.code-block .fn{color:var(--accent)}.code-block .str{color:var(--accent4)}.code-block .num{color:var(--orange)}.code-block .cmt{color:var(--text3);font-style:italic}
+.code-block .gen{background:rgba(0,229,160,0.06);border-left:3px solid var(--accent);padding-left:8px;display:block}
+
+.stk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.si{background:var(--surface);border:1px solid var(--surface3);border-radius:10px;padding:18px;text-align:center;transition:all .3s}
+.si:hover{border-color:var(--accent);transform:translateY(-2px)}
+.si .sic{font-size:1.6rem;margin-bottom:6px}
+.si .sn{font-size:0.88rem;font-weight:600}
+.si .sr{font-size:0.7rem;color:var(--text3);margin-top:3px}
+
+footer{border-top:1px solid var(--surface3);padding:36px;text-align:center;color:var(--text3);font-size:0.78rem}
+
+@media(max-width:768px){
+  .hero h1{font-size:2.1rem}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .hero-stats{flex-wrap:wrap;gap:28px}
+  nav{padding:10px 20px}nav ul{display:none}
+  .sec{padding:60px 20px}
+}
+.fi{opacity:0;transform:translateY(18px);animation:fi .5s ease forwards}
+@keyframes fi{to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><b>MiMo</b> TestPilot <small>powered by MiMo V2.5</small></div>
+  <ul><li><a href="#pain">Problem</a></li><li><a href="#arch">Architecture</a></li><li><a href="#agents">Agents</a></li><li><a href="#demo">Demo</a></li><li><a href="#dashboard">Dashboard</a></li></ul>
+  <span class="pill">v2.5 LIVE</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-box fi">
+    <h1>AI-Powered <em>Test Generation<br>& Coverage</em> Analyzer</h1>
+    <p class="sub">Five specialized agents powered by MiMo V2.5 read your codebase, generate tests, analyze coverage gaps, run E2E flows, and benchmark performance — all in one pipeline.</p>
+    <div class="pills">
+      <span>MiMo V2.5</span><span>Multi-Agent</span><span>Test Generation</span><span>Coverage Analysis</span><span>E2E Flows</span>
+    </div>
+    <div class="hero-stats">
+      <div><div class="n">1.2M+</div><div class="l">Tests Generated</div></div>
+      <div><div class="n">94.7%</div><div class="l">Avg Coverage</div></div>
+      <div><div class="n">3,400</div><div class="l">Projects Tested</div></div>
+      <div><div class="n">8.3s</div><div class="l">Avg Gen Time</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="sec" id="pain">
+  <h2>The <span>Problem</span></h2>
+  <p class="desc">Dev teams spend 30-40% of sprint time writing tests. Most projects ship with &lt;50% coverage. Manual test writing is slow, repetitive, and misses edge cases.</p>
+  <div class="pain">
+    <div class="pain-card fi">
+      <div class="ic">📝</div>
+      <h3>Test Writing is Tedious</h3>
+      <p>Developers spend hours writing boilerplate tests. Mock setup, fixture creation, and assertion writing eat into feature development time.</p>
+      <div class="sol">→ TestPilot: Unit Generator Agent reads code and produces tests with mocks in seconds</div>
+    </div>
+    <div class="pain-card fi d1">
+      <div class="ic">🕳️</div>
+      <h3>Coverage Blind Spots</h3>
+      <p>Teams don't know what they're not testing. Untested branches, error paths, and edge cases hide until production crashes.</p>
+      <div class="sol">→ TestPilot: Coverage Analyzer Agent maps all branches and highlights gaps</div>
+    </div>
+    <div class="pain-card fi d2">
+      <div class="ic">🔄</div>
+      <h3>E2E is Fragile</h3>
+      <p>End-to-end tests break on every UI change. Flaky tests erode team confidence in CI pipeline.</p>
+      <div class="sol">→ TestPilot: E2E Architect generates resilient Playwright/Cypress tests with smart selectors</div>
+    </div>
+    <div class="pain-card fi d3">
+      <div class="ic">🐌</div>
+      <h3>No Performance Baseline</h3>
+      <p>Performance regressions ship silently. No automated benchmarking means slow = acceptable until users complain.</p>
+      <div class="sol">→ TestPilot: Performance Agent benchmarks critical paths and alerts on regression</div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="sec" id="arch">
+  <h2>Multi-Agent <span>Architecture</span></h2>
+  <p class="desc">MiMo V2.5 orchestrates five agents that analyze your codebase and generate comprehensive test suites — unit, integration, E2E, and performance.</p>
+  <div class="arch">
+    <div class="row">
+      <div class="row-label">Input Layer</div>
+      <div class="nodes">
+        <div class="nd"><div class="ni">📂</div><div class="nn">Source Code</div><div class="ndesc">JS/TS/Python/Go</div></div>
+        <div class="nd"><div class="ni">📋</div><div class="nn">API Specs</div><div class="ndesc">OpenAPI/Swagger</div></div>
+        <div class="nd"><div class="ni">🧪</div><div class="nn">Existing Tests</div><div class="ndesc">Coverage baseline</div></div>
+        <div class="nd"><div class="ni">📊</div><div class="nn">Coverage Report</div><div class="ndesc">Istanbul/NYC/Jest</div></div>
+      </div>
+    </div>
+    <div class="arr">▼</div>
+    <div class="row">
+      <div class="row-label">Orchestration</div>
+      <div class="nodes">
+        <div class="nd orch"><div class="ni">🧠</div><div class="nn">MiMo V2.5 Orchestrator</div><div class="ndesc">Code analysis, test routing, priority scoring, dedup, merge</div></div>
+      </div>
+    </div>
+    <div class="arr">▼</div>
+    <div class="row">
+      <div class="row-label">Agent Layer (Parallel)</div>
+      <div class="nodes">
+        <div class="nd"><div class="ni">🔧</div><div class="nn">Unit Generator</div><div class="ndesc">Mock + Assert</div></div>
+        <div class="nd"><div class="ni">🕳️</div><div class="nn">Coverage Analyzer</div><div class="ndesc">Gap detection</div></div>
+        <div class="nd"><div class="ni">🔄</div><div class="nn">E2E Architect</div><div class="ndesc">Playwright/Cypress</div></div>
+        <div class="nd"><div class="ni">⚡</div><div class="nn">Performance Agent</div><div class="ndesc">Benchmark paths</div></div>
+        <div class="nd"><div class="ni">📊</div><div class="nn">Report Builder</div><div class="ndesc">Summary + trends</div></div>
+      </div>
+    </div>
+    <div class="arr">▼</div>
+    <div class="row">
+      <div class="row-label">Output</div>
+      <div class="nodes">
+        <div class="nd"><div class="ni">✅</div><div class="nn">Test Suite</div><div class="ndesc">Unit + Integration</div></div>
+        <div class="nd"><div class="ni">🎯</div><div class="nn">Coverage Map</div><div class="ndesc">Branch + line</div></div>
+        <div class="nd"><div class="ni">🎭</div><div class="nn">E2E Scripts</div><div class="ndesc">Playwright/Cypress</div></div>
+        <div class="nd"><div class="ni">📈</div><div class="nn">Perf Report</div><div class="ndesc">Baseline + diff</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section class="sec" id="agents">
+  <h2>Specialized <span>Agents</span></h2>
+  <p class="desc">Each agent uses MiMo V2.5 fine-tuned for test generation, with language-specific AST analysis and framework-aware patterns.</p>
+  <div class="ag-grid">
+    <div class="ag fi">
+      <span class="tag t-gen">Generation</span>
+      <div class="ai">🔧</div>
+      <h3>Unit Test Generator</h3>
+      <div class="am">MiMo V2.5 + AST Parser</div>
+      <p>Reads function signatures and produces unit tests with auto-generated mocks, fixtures, and edge case assertions. Supports Jest, pytest, Go test.</p>
+      <div class="caps"><span>Jest</span><span>pytest</span><span>Go Test</span><span>Mocks</span><span>Fixtures</span></div>
+    </div>
+    <div class="ag fi d1">
+      <span class="tag t-cov">Analysis</span>
+      <div class="ai">🕳️</div>
+      <h3>Coverage Analyzer</h3>
+      <div class="am">MiMo V2.5 + Istanbul/NYC</div>
+      <p>Maps every branch, condition, and function path. Identifies untested code, missing error handlers, and unreachable branches.</p>
+      <div class="caps"><span>Branch</span><span>Statement</span><span>Function</span><span>Path</span><span>Gap Map</span></div>
+    </div>
+    <div class="ag fi d2">
+      <span class="tag t-e2e">E2E</span>
+      <div class="ai">🔄</div>
+      <h3>E2E Architect</h3>
+      <div class="am">MiMo V2.5 + Playwright</div>
+      <p>Generates resilient end-to-end tests using semantic selectors, data-testid attributes, and visual regression snapshots. Self-healing on DOM changes.</p>
+      <div class="caps"><span>Playwright</span><span>Cypress</span><span>Visual Diff</span><span>Smart Selectors</span></div>
+    </div>
+    <div class="ag fi d3">
+      <span class="tag t-perf">Performance</span>
+      <div class="ai">⚡</div>
+      <h3>Performance Agent</h3>
+      <div class="am">MiMo V2.5 + k6/Artillery</div>
+      <p>Benchmarks critical API paths and database queries. Generates load test scripts and detects regression against stored baselines.</p>
+      <div class="caps"><span>k6</span><span>Artillery</span><span>Load Test</span><span>Regression</span><span>Baseline</span></div>
+    </div>
+    <div class="ag fi">
+      <span class="tag t-rep">Reporting</span>
+      <div class="ai">📊</div>
+      <h3>Report Builder</h3>
+      <div class="am">MiMo V2.5 + Trend Engine</div>
+      <p>Aggregates all agent results into unified coverage reports with trend tracking, flaky test detection, and CI integration recommendations.</p>
+      <div class="caps"><span>Trends</span><span>Flaky Detection</span><span>CI Hooks</span><span>Dashboard</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="sec" id="demo">
+  <h2>Test Generation <span>Demo</span></h2>
+  <p class="desc">Auto-generated unit tests for a Node.js Express API — UserService.ts (487 lines).</p>
+  <div class="sample">
+    <h3 style="margin-bottom:4px">🔧 Generated: UserService.test.ts — Unit Generator Agent</h3>
+    <p style="color:var(--text3);font-size:0.78rem">Time: 3.2s · 14 tests · 87.3% → 96.1% coverage · Framework: Jest</p>
+    <div class="code-block">
+      <span class="cmt">// Auto-generated by MiMo TestPilot — Unit Generator Agent</span><br>
+      <span class="kw">import</span> { UserService } <span class="kw">from</span> <span class="str">'./UserService'</span>;<br>
+      <span class="kw">import</span> { mockDb, mockCache } <span class="kw">from</span> <span class="str">'../test/mocks'</span>;<br>
+      <br>
+      <span class="kw">describe</span>(<span class="str">'UserService'</span>, () => {<br>
+      <span class="gen">&nbsp;&nbsp;<span class="cmt">// Agent: Mock injection + dependency isolation</span><br>
+      &nbsp;&nbsp;<span class="kw">let</span> service: UserService;<br>
+      &nbsp;&nbsp;<span class="kw">beforeEach</span>(() => {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;service = <span class="kw">new</span> <span class="fn">UserService</span>(mockDb, mockCache);<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;jest.<span class="fn">clearAllMocks</span>();<br>
+      &nbsp;&nbsp;});</span><br>
+      <br>
+      <span class="gen">&nbsp;&nbsp;<span class="cmt">// Agent: Edge case — user not found</span><br>
+      &nbsp;&nbsp;it(<span class="str">'throws NotFoundError when user does not exist'</span>, async () => {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;mockDb.findUser.<span class="fn">mockResolvedValue</span>(<span class="kw">null</span>);<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;await <span class="kw">expect</span>(service.<span class="fn">getUser</span>(<span class="str">'missing-id'</span>)).<span class="fn">rejects</span>.<span class="fn">toThrow</span>(<span class="str">'User not found'</span>);<br>
+      &nbsp;&nbsp;});</span><br>
+      <br>
+      <span class="gen">&nbsp;&nbsp;<span class="cmt">// Agent: Edge case — cache invalidation</span><br>
+      &nbsp;&nbsp;it(<span class="str">'bypasses cache on forceRefresh option'</span>, async () => {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;mockDb.findUser.<span class="fn">mockResolvedValue</span>({ id: <span class="str">'1'</span>, name: <span class="str">'Alice'</span> });<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> result = <span class="kw">await</span> service.<span class="fn">getUser</span>(<span class="str">'1'</span>, { forceRefresh: <span class="kw">true</span> });<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">expect</span>(mockCache.<span class="fn">get</span>).<span class="kw">not</span>.<span class="fn">toHaveBeenCalled</span>();<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">expect</span>(mockDb.<span class="fn">findUser</span>).<span class="fn">toHaveBeenCalledWith</span>(<span class="str">'1'</span>);<br>
+      &nbsp;&nbsp;});</span><br>
+      <br>
+      <span class="gen">&nbsp;&nbsp;<span class="cmt">// Agent: Error path — DB timeout</span><br>
+      &nbsp;&nbsp;it(<span class="str">'retries once on database timeout then throws'</span>, async () => {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;mockDb.findUser.<span class="fn">mockRejectedValueOnce</span>(<span class="kw">new</span> <span class="fn">TimeoutError</span>());<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;mockDb.findUser.<span class="fn">mockResolvedValueOnce</span>({ id: <span class="str">'1'</span>, name: <span class="str">'Alice'</span> });<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> result = <span class="kw">await</span> service.<span class="fn">getUser</span>(<span class="str">'1'</span>);<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">expect</span>(mockDb.<span class="fn">findUser</span>).<span class="fn">toHaveBeenCalledTimes</span>(<span class="num">2</span>);<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">expect</span>(result.name).<span class="fn">toBe</span>(<span class="str">'Alice'</span>);<br>
+      &nbsp;&nbsp;});</span><br>
+      });
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="sec" id="dashboard">
+  <h2>Coverage <span>Dashboard</span></h2>
+  <p class="desc">Real-time coverage analysis for UserService.ts — before and after MiMo TestPilot.</p>
+  <div class="dash">
+    <div class="dash-hdr">
+      <h3>Project: express-user-api · Branch: main · Session: 2026-05-25 16:00 WIB</h3>
+      <div class="live">Generating</div>
+    </div>
+    <div class="metrics">
+      <div class="met m-g"><div class="mv">96.1%</div><div class="ml">Statements</div></div>
+      <div class="met m-p"><div class="mv">91.3%</div><div class="ml">Branches</div></div>
+      <div class="met m-b"><div class="mv">100%</div><div class="ml">Functions</div></div>
+      <div class="met m-o"><div class="mv">94.8%</div><div class="ml">Lines</div></div>
+      <div class="met m-pk"><div class="mv">14</div><div class="ml">Tests Added</div></div>
+    </div>
+    <table>
+      <thead><tr><th>File</th><th>Before</th><th>After</th><th>Δ</th><th>Tests</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>UserService.ts</td><td>87.3%</td><td>96.1%</td><td style="color:var(--accent)">+8.8%</td><td>+8</td><td><span class="st-pass">Pass</span></td></tr>
+        <tr><td>AuthService.ts</td><td>62.1%</td><td>89.4%</td><td style="color:var(--accent)">+27.3%</td><td>+12</td><td><span class="st-pass">Pass</span></td></tr>
+        <tr><td>PaymentService.ts</td><td>41.8%</td><td>78.6%</td><td style="color:var(--accent)">+36.8%</td><td>+18</td><td><span class="st-fail">2 Fail</span></td></tr>
+        <tr><td>NotificationService.ts</td><td>73.2%</td><td>92.5%</td><td style="color:var(--accent)">+19.3%</td><td>+6</td><td><span class="st-pass">Pass</span></td></tr>
+        <tr><td>CacheService.ts</td><td>55.0%</td><td>88.9%</td><td style="color:var(--accent)">+33.9%</td><td>+10</td><td><span class="st-pass">Pass</span></td></tr>
+        <tr><td>Router/index.ts</td><td>30.0%</td><td>71.2%</td><td style="color:var(--accent)">+41.2%</td><td>+9</td><td><span class="st-gen">Generated</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="sec">
+  <h2>Tech <span>Stack</span></h2>
+  <div class="stk">
+    <div class="si"><div class="sic">🧠</div><div class="sn">MiMo V2.5</div><div class="sr">Core LLM</div></div>
+    <div class="si"><div class="sic">🧪</div><div class="sn">Jest</div><div class="sr">Unit Testing</div></div>
+    <div class="si"><div class="sic">🎭</div><div class="sn">Playwright</div><div class="sr">E2E Testing</div></div>
+    <div class="si"><div class="sic">📊</div><div class="sn">Istanbul</div><div class="sr">Coverage</div></div>
+    <div class="si"><div class="sic">⚡</div><div class="sn">k6</div><div class="sr">Load Testing</div></div>
+    <div class="si"><div class="sic">🌳</div><div class="sn">AST Parser</div><div class="sr">Code Analysis</div></div>
+  </div>
+</section>
+
+<footer>
+  <p>MiMo TestPilot — Multi-Agent AI Test Generation & Coverage Analyzer</p>
+  <p style="margin-top:6px">Powered by <a href="https://mimo.xiaomi.com">Xiaomi MiMo V2.5</a> · Built for MiMo Orbit 100T</p>
+</footer>
+
+<script>
+document.querySelectorAll('nav a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})})});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.style.animationPlayState='running'})},{threshold:0.1});
+document.querySelectorAll('.fi').forEach(el=>{el.style.animationPlayState='paused';obs.observe(el)});
+</script>
+</body>
+</html>
